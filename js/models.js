@@ -8,7 +8,23 @@ let design = sanitize(store.get('tankodilna.current', null));
 
 /* ================= RENDERER ================= */
 const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+// Brave a jiné prohlížeče s ochranou soukromí můžou údaje o grafice skrýt (vrací null), three.js pak spadne.
+// Skryté hodnoty nahradíme nejnižšími, které WebGL zaručuje.
+(function maskedWebGL(){
+  const V = {7938:'WebGL 1.0', 35724:'WebGL GLSL ES 1.0', 34930:8, 35660:4, 35661:8, 3379:2048, 34076:2048, 34921:8, 36347:128, 36348:8, 36349:64, 36183:4, 3088:[0, 0, 1, 1], 2978:[0, 0, 1, 1]};
+  const V2 = {7938:'WebGL 2.0', 35724:'WebGL GLSL ES 3.00', 34930:16, 35660:16, 35661:32, 34921:16, 36347:256, 36348:15, 36349:224};
+  for (const [C, vals] of [[window.WebGLRenderingContext, V], [window.WebGL2RenderingContext, Object.assign({}, V, V2)]]){
+    if (!C) continue;
+    const P = C.prototype, par = P.getParameter, pre = P.getShaderPrecisionFormat, ext = P.getSupportedExtensions;
+    P.getParameter = function(n){ const v = par.call(this, n); return v == null && n in vals ? vals[n] : v; };
+    P.getShaderPrecisionFormat = function(s, t){ return pre.call(this, s, t) || {precision:23, rangeMin:127, rangeMax:127}; };
+    P.getSupportedExtensions = function(){ return ext.call(this) || []; };
+  }
+})();
+const renderer = (function(){
+  try{ return new THREE.WebGLRenderer({canvas, antialias:true}); }
+  catch(e){ window.__fail('webgl', e.message); throw e; }
+})();
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const SHADOW_RES = TOUCH ? 1024 : 2048;
 function makeEnv(top, hor, ground){

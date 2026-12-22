@@ -13,6 +13,34 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
+<script>
+// když se hra nespustí, ukaž první (skutečnou) chybu a co s ní; další chyby jsou jen její následky
+window.__fail = function(kind, detail){
+  if (window.__GAME_OK || window.__failed) return; window.__failed = true;
+  var show = function(){
+    var el = document.getElementById('nojs'); if (!el) return;
+    var t = {
+      webgl:['Hra potřebuje 3D grafiku (WebGL), ale prohlížeč ji blokuje nebo nemá zapnutou.',
+        ['V Brave klepni na ikonu lva v adresním řádku a vypni štíty (Shields) pro tuhle stránku.',
+         'Na počítači zapni v Nastavení → Systém volbu „Použít grafickou akceleraci, je-li k dispozici“ a restartuj prohlížeč.',
+         'Když to nepomůže, zkus jiný prohlížeč.']],
+      load:['Část hry se nepodařilo načíst.', ['Zkontroluj internet a dej Zkusit znovu.', 'Pokud používáš blokování reklam nebo štíty Brave, vypni je pro tuhle stránku.']],
+      error:['Hra se nespustila kvůli chybě.', ['Dej Zkusit znovu.', 'Když se to opakuje, pošli autorovi text chyby níže.']]
+    }[kind];
+    el.innerHTML = '<div style="font-size:30px;margin-bottom:14px">Tankodílna</div><p><b>' + t[0] + '</b></p><ol style="padding-left:22px">' + t[1].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p><button id="failRetry" style="font:inherit;padding:8px 18px;color:#1d211d;background:#e3a83d;border:0;border-radius:4px">Zkusit znovu</button></p><p id="nojsErr" style="color:#ff8a70;font-size:14px"></p>';
+    document.getElementById('nojsErr').textContent = 'Chyba: ' + detail;
+    document.getElementById('failRetry').onclick = function(){
+      var go = function(){ location.reload(); };
+      if (window.caches) caches.keys().then(function(k){ return Promise.all(k.filter(function(n){ return n.indexOf('tankodilna-') === 0; }).map(function(n){ return caches.delete(n); })); }).then(go, go); else go();
+    };
+  };
+  if (document.getElementById('nojs')) show(); else document.addEventListener('DOMContentLoaded', show);
+};
+window.addEventListener('error', function(e){
+  if (e.target && e.target.tagName === 'SCRIPT') window.__fail('load', e.target.getAttribute('src'));
+  else if (e.message) window.__fail('error', e.message);
+}, true);
+</script>
 </head>
 <body>
 <div id="nojs" style="position:fixed;inset:0;z-index:99999;background:#1d211d;color:#e8e0c4;font:600 19px/1.45 system-ui,sans-serif;padding:28px 22px;overflow:auto">
@@ -191,10 +219,6 @@
 
 </div>
 
-<script>
-// když se hra nespustí, ukáže se návod (a případná chyba)
-window.addEventListener('error', function(e){ var d = document.getElementById('nojsErr'); if (d && !window.__GAME_OK) d.textContent = 'Chyba: ' + (e.message || e); });
-</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/decal-geometry.js"></script>
 <script src="vendor/qrcode.js"></script>
