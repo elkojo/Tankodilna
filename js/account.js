@@ -312,7 +312,7 @@ function acctRender(){
   if (SOC.view) return acctFriendView(SOC.view);
   const t = SOC.tab;
   if (t === 'profil'){
-    body.innerHTML = rankHead(PROF.kills) + statGrid(PROF) + `<p class="anote">⭐ ${CAREER.pts} bodů. Za body odemykáš v dílně nové podvozky, trupy a zbraně.</p>` + `<p class="anote">${PROF.draws ? `Remízy: ${PROF.draws}. ` : ''}${PROF.quits ? `Nedohrané bitvy: ${PROF.quits}. ` : ''}${esc(socStatusNote())}</p>`;
+    body.innerHTML = rankHead(PROF.kills) + statGrid(PROF) + `<p class="anote">⭐ ${CAREER.pts} bodů za bitvy a denní výzvy.</p>` + `<p class="anote">${PROF.draws ? `Remízy: ${PROF.draws}. ` : ''}${PROF.quits ? `Nedohrané bitvy: ${PROF.quits}. ` : ''}${esc(socStatusNote())}</p>`;
   } else if (t === 'tanks') acctTanks();
   else if (t === 'friends') acctFriends();
   else acctPosts();

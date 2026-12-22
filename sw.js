@@ -1,5 +1,5 @@
 // offline verze: nejdřív síť (vždy nejnovější hra), bez internetu uložená kopie
-const VERSION = '54987517cb';   // doplňuje tools/release.py
+const VERSION = '97bc24c818';   // doplňuje tools/release.py
 const CACHE = 'tankodilna-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest',
   'css/style.css',
