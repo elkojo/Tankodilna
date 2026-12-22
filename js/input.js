@@ -178,7 +178,7 @@ const CTRL = {
 function ctrlRender(kind){
   $('#ctrlTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.ct === kind));
   $('#ctrlTable').innerHTML = CTRL[kind].map(([k, v]) => v === null ? `<tr class="sub"><td colspan="2">${k}</td></tr>` : `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
-  $('#ctrlNote').textContent = (kind === 'touch') === TOUCH ? 'Tohle ovládání máš teď zapnuté.' : 'Teď máš zapnuté druhé ovládání. Přepneš ho tlačítkem 🎮 Ovládání v dílně.';
+  $('#ctrlNote').textContent = (kind === 'touch') === TOUCH ? 'Tohle ovládání máš teď zapnuté.' : 'Teď máš zapnuté druhé ovládání. Přepneš ho v Nastavení.';
 }
 let ctrlWasPaused = false;
 function ctrlOpen(){
@@ -195,7 +195,7 @@ function inputSet(v){
 }
 $('#inputMenu').addEventListener('click', e => { const b = e.target.closest('[data-input]'); if (b) inputSet(b.dataset.input); });
 $('#inputShowCtrl').addEventListener('click', () => { ctrlRender(TOUCH ? 'touch' : 'pc'); $('#ctrlMenu').classList.remove('hidden'); });
-$('#inputBtn').addEventListener('click', () => $('#inputMenu').classList.remove('hidden'));
+$('#inputBtn').addEventListener('click', () => { $('#setMenu').classList.add('hidden'); $('#inputMenu').classList.remove('hidden'); });
 function rotLabel(){ const b = $('#rotBtn'); if (b) b.textContent = '📱 Na šířku: ' + ({auto:'auto', on:'vždy', off:'vypnuto'})[ROT_MODE]; }
 $('#rotBtn').addEventListener('click', () => {
   ROT_MODE = ({auto:'on', on:'off', off:'auto'})[ROT_MODE];

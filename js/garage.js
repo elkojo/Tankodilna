@@ -363,7 +363,9 @@ function layoutGarageCam(){
 /* ---- garage UI ---- */
 const tabBody = $('#tabBody');
 function optRow(k, v, name, desc, meta, on, bad){
-  return `<button class="opt${on?' on':''}${bad?' bad':''}" data-k="${k}" data-v="${v}"${bad ? ` data-bad="${escapeHtml(bad)}"` : ''} aria-pressed="${on}"><span class="o-name">${name}</span><span class="o-meta">${meta}</span><span class="o-desc">${bad ? `<span class="why">Nekompatibilní: ${bad}</span>` : desc}</span></button>`;
+  const price = !on && !bad ? partPrice(k, v) : 0;
+  if (price) meta = `<span class="lock">🔒 ${price} b.</span> ` + meta;
+  return `<button class="opt${on?' on':''}${bad?' bad':''}${price?' locked':''}" data-k="${k}" data-v="${v}"${bad ? ` data-bad="${escapeHtml(bad)}"` : ''} aria-pressed="${on}"><span class="o-name">${name}</span><span class="o-meta">${meta}</span><span class="o-desc">${bad ? `<span class="why">Nekompatibilní: ${bad}</span>` : desc}</span></button>`;
 }
 function renderTab(){
   if (kind === 'plane' && curTab !== 'paint' && curTab !== 'hangar' && curTab !== 'stickers'){ renderPlaneTab(); return; }
@@ -523,6 +525,7 @@ tabBody.addEventListener('click', e => {
   }
   if (b.dataset.bad){ msg(b.dataset.bad); return; }
   if (b.dataset.k){
+    if (!partBuy(b.dataset.k, b.dataset.v)) return;
     design[b.dataset.k] = b.dataset.v;
     const ch = autoFix(design);
     designChanged();

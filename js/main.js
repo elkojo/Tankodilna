@@ -36,16 +36,16 @@ document.addEventListener('fullscreenchange', () => setTimeout(resize, 200));
 let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  const ms = now - last, dt = Math.min(0.05, ms/1000); last = now;
   if (mode === 'garage'){ garageTick(dt, now); renderer.render(gScene, gCam); }
   else if (B){
-    if (!paused || B.online) battleTick(dt);
+    if (!paused || B.online){ battleTick(dt); qualityFrame(ms); }
     renderer.render(B.scene, B.cam);
     if (REC.shot){ REC.shot = false; recPhoto(); }
   }
 }
 buildHarbor();
-rebuildPreview(); renderTab(); renderSpec(); resize(); updateMusicBtn(); updateSoundBtns();
+rebuildPreview(); renderTab(); renderSpec(); resize(); updateMusicBtn(); updateSoundBtns(); applyQuality(); acctBtnLabel();
 document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toggleSound(); }));
 $('#mpBtn').addEventListener('click', mpOpen);
 $('#mpName').addEventListener('input', e => { MP.name = e.target.value.slice(0, 16); store.set('tankodilna.mpname', MP.name); mpPresence(); mpRenderList(); acctBtnLabel(); });
@@ -85,9 +85,17 @@ $('#musicBtn').addEventListener('click', () => { musicOn = !musicOn; store.set('
 // na šířku otáčí hru samo CSS; přepnutí do celé obrazovky a zámek orientace na některých telefonech hru zamrazí, proto se už nevolá
 const firstSound = () => { audio(); startMusic(); };
 // když telefon ztratí grafický kontext (málo paměti, otočení, přepnutí aplikace), hra se sama načte znovu místo zamrznutí
-renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); try{ if (design) store.set(KEYS().cur, design); }catch(_){} setTimeout(() => location.reload(), 600); }, false);
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); try{ const d = dailySaved || design; if (d) store.set(KEYS().cur, d); }catch(_){} setTimeout(() => location.reload(), 600); }, false);
 addEventListener('pointerdown', firstSound); addEventListener('keydown', firstSound);
 requestAnimationFrame(loop);
 window.__GAME_OK = true; { const nj = document.getElementById('nojs'); if (nj) nj.remove(); }
 mpFromLink();
+$('#setBtn').addEventListener('click', () => $('#setMenu').classList.remove('hidden'));
+$('#setClose').addEventListener('click', () => $('#setMenu').classList.add('hidden'));
+$('#qualBtn').addEventListener('click', qualityNext);
+// instalace na plochu (Chrome a Edge ji nabídnou samy, tady je na ni tlačítko)
+let installEv = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('#installBtn').classList.remove('hidden'); });
+addEventListener('appinstalled', () => $('#installBtn').classList.add('hidden'));
+$('#installBtn').addEventListener('click', () => { if (installEv) installEv.prompt(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

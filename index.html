@@ -34,12 +34,11 @@
     <h1>Tankodílna</h1>
     <div class="seg kindsw" id="kindSw"><button data-kind="tank">🛡 Tank</button><button data-kind="plane">✈ Letadlo</button><button data-kind="ship">⚓ Loď</button></div>
     <label class="namefield"><span>Název</span><input id="tankName" maxlength="22" autocomplete="off" spellcheck="false"></label>
-    <button id="musicBtn" class="mbtn" aria-pressed="true">♪ Hudba zapnutá</button>
-    <button class="mbtn" data-sound="full" aria-pressed="true">🔊 Zvuk zapnutý</button>
     <button id="mpBtn" class="mbtn">👥 Hra s přáteli</button>
+    <button id="dailyBtn" class="mbtn">🎯 Denní výzva</button>
     <button id="acctBtn" class="mbtn">👤 Účet</button>
-    <button id="inputBtn" class="mbtn">🎮 Ovládání</button>
-    <button id="rotBtn" class="mbtn">📱 Na šířku: auto</button>
+    <button id="setBtn" class="mbtn">⚙ Nastavení</button>
+    <button class="mbtn" data-sound="icon" aria-label="Zvuk (M)" title="Zvuk (M)">🔊</button>
   </div>
   <div class="g-hint">Táhni po tanku pro otočení</div>
   <aside class="g-panel">
@@ -104,9 +103,27 @@
   </div>
 </div>
 
+<div id="setMenu" class="overlay hidden"><div class="card mp">
+  <h2>Nastavení</h2>
+  <div class="setlist">
+    <button class="mini" data-sound="full" aria-pressed="true">🔊 Zvuk zapnutý</button>
+    <button id="musicBtn" class="mini" aria-pressed="true">♪ Hudba zapnutá</button>
+    <button id="qualBtn" class="mini">🖥 Grafika: auto</button>
+    <button id="inputBtn" class="mini">🎮 Ovládání</button>
+    <button id="rotBtn" class="mini">📱 Na šířku: auto</button>
+    <button id="installBtn" class="mini hidden">⬇ Přidat na plochu</button>
+  </div>
+  <p class="anote">Automatická grafika se sama zhorší, když se hra seká.</p>
+  <div class="actions"><button class="btn primary" id="setClose">Hotovo</button></div>
+</div></div>
+<div id="dailyMenu" class="overlay hidden"><div class="card mp">
+  <h2>Denní výzva</h2>
+  <div id="dailyBody"></div>
+  <div class="actions"><button class="btn" id="dailyClose">Zpět</button><button class="btn primary" id="dailyGo">Do boje</button></div>
+</div></div>
 <div id="inputMenu" class="overlay hidden"><div class="card mp">
   <h2>Na čem hraješ?</h2>
-  <p>Podle toho nastavím ovládání. Změnit to jde kdykoli tlačítkem 🎮 Ovládání v dílně.</p>
+  <p>Podle toho nastavím ovládání. Změnit to jde kdykoli v Nastavení.</p>
   <div class="pick">
     <button class="pickBtn" data-input="pc"><b>🖥 Počítač</b><span>Klávesnice a myš. Jízda WASD, míření myší, střelba levým tlačítkem.</span></button>
     <button class="pickBtn" data-input="touch"><b>📱 Telefon</b><span>Nebo tablet. Dotykový joystick, tlačítko Pal a Zoom na obrazovce.</span></button>
@@ -119,13 +136,6 @@
   <table class="ctrl" id="ctrlTable"></table>
   <p class="anote" id="ctrlNote"></p>
   <div class="actions"><button class="btn primary" id="ctrlClose">Zavřít</button></div>
-</div></div>
-<div id="startMenu" class="overlay hidden"><div class="card start">
-  <h2>Tankodílna</h2>
-  <p>Co dnes postavíš?</p>
-  <div class="pick">
-    <button class="pickBtn" id="pickTank"><b>Tanky</b><span>Podvozky, věže a kanóny, bitva v kopcích a lesích.</span></button>
-  </div>
 </div></div>
 <div id="mpMenu" class="overlay hidden"><div class="card mp">
   <h2 id="mpTitle">Hra s přáteli</h2>
@@ -192,6 +202,7 @@ window.addEventListener('error', function(e){ var d = document.getElementById('n
 <script src="js/data.js"></script>
 <script src="js/models.js"></script>
 <script src="js/garage.js"></script>
+<script src="js/quality.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/world.js"></script>
 <script src="js/ships.js"></script>
@@ -199,6 +210,7 @@ window.addEventListener('error', function(e){ var d = document.getElementById('n
 <script src="js/battle.js"></script>
 <script src="js/multiplayer.js"></script>
 <script src="js/account.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/input.js"></script>
 <script src="js/main.js"></script>
 </body>

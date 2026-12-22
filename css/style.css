@@ -341,3 +341,7 @@ html.h440 #soundBtn{top:calc(env(safe-area-inset-top,0px) + 88px);right:calc(env
 #hud.touch #help{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 108px);max-width:min(520px,46%);font-size:15px;pointer-events:none}
 .invite{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .invite svg{width:132px;height:132px;background:#fff;border-radius:4px;flex:none}
+.setlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.setlist .mini{padding:9px 8px}
+.opt.locked .o-name{opacity:.65}
+.lock{font-weight:700;color:#7a4a10;white-space:nowrap}

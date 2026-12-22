@@ -55,7 +55,7 @@ function enterBattle(){
   audio(); stopMusic();
   $('#garage').classList.add('hidden'); $('#hud').classList.remove('hidden');
   $('#end').classList.add('hidden'); $('#pause').classList.add('hidden');
-  startBattle(); mode = 'battle'; paused = false;
+  startBattle(); mode = 'battle'; paused = false; qualityBattleStart();
   startEngine(); checkRotate();
 }
 function exitToGarage(){
@@ -65,7 +65,7 @@ function exitToGarage(){
   MP.on = false; MP.remotes.clear(); mpResetBots(); MP.kills = 0; MP.deaths = 0; MP.clockLast = 0; $('#chatBox').classList.add('hidden'); setTimeout(mpPresence, 50); $('#againBtn').textContent = 'Znovu do boje';
   if (document.pointerLockElement) document.exitPointerLock();
   stopEngine(); disposeBattle();
-  mode = 'garage'; paused = false;
+  mode = 'garage'; paused = false; dailyRestore();
   $('#hud').classList.add('hidden'); $('#end').classList.add('hidden'); $('#pause').classList.add('hidden');
   $('#garage').classList.remove('hidden');
   resize(); startMusic();
@@ -1194,6 +1194,7 @@ function battleTick(dt){
   updateShells(dt);
   updateParticles(dt);
   updateHUD(dt);
+  qualityDetail(dt);
   if (B.mp){ mpTick(dt); }
   else if (!B.over){
     const redsAlive = B.tanks.some(t => t.team === 'red' && t.alive);

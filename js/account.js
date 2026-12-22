@@ -14,7 +14,7 @@ function rankBadge(i){
   return g + '</svg>';
 }
 function profSave(){ store.set('tankodilna.profil', PROF); acctBtnLabel(); if (typeof socPush === 'function') socPush(); }
-function acctBtnLabel(){ const b = $('#acctBtn'); if (b) b.textContent = `👤 ${(MP.name || '').trim() || 'Účet'} · ${RANKS[rankIdx(PROF.kills)][1]}`; }
+function acctBtnLabel(){ const b = $('#acctBtn'); if (b) b.textContent = `👤 ${(MP.name || '').trim() || 'Účet'} · ${RANKS[rankIdx(PROF.kills)][1]} · ⭐ ${CAREER.pts}`; }
 function profRecord(res){
   if (!B || B.counted) return null;
   B.counted = true;
@@ -25,11 +25,12 @@ function profRecord(res){
   else { PROF.matches++; if (B.online) PROF.online++; if (res === 'win') PROF.wins++; else if (res === 'loss') PROF.losses++; else PROF.draws++; }
   profSave();
   const after = rankIdx(PROF.kills);
-  return {k, up:after > before ? RANKS[after][1] : null};
+  return {k, aw:careerAward(res, k), up:after > before ? RANKS[after][1] : null};
 }
 function profEndRows(pr){
   if (!pr) return '';
-  return `${pr.up ? `<span class="up">Povýšení: ${pr.up}!</span>` : ''}<span>Sestřely na účtu celkem</span><b>${PROF.kills}</b><span>Vítězství na účtu</span><b>${PROF.wins}</b>`;
+  const a = pr.aw;
+  return `${a.daily ? `<span class="up">Denní výzva splněna, +${DAILY_PTS} bodů!</span>` : a.chal && CAREER.day !== B.daily.day ? '<span class="up">Denní výzva zatím nesplněna, zkus to znovu.</span>' : ''}<span>Získané body (celkem ${CAREER.pts})</span><b>+${a.pts}</b>${pr.up ? `<span class="up">Povýšení: ${pr.up}!</span>` : ''}<span>Sestřely na účtu celkem</span><b>${PROF.kills}</b><span>Vítězství na účtu</span><b>${PROF.wins}</b>`;
 }
 /* ---- online účet: profil, zveřejněné tanky, přátelé, příspěvky ---- */
 const SOC = {cmts:null, cmtAt:0, hidden:[], db:null, assets:null, pid:null, online:false, ro:false, ready:false, tab:'profil', view:null, tanks:[], friends:[], people:{}, all:null, allAt:0, writing:false, dirty:false, note:'', q:''};
@@ -311,7 +312,7 @@ function acctRender(){
   if (SOC.view) return acctFriendView(SOC.view);
   const t = SOC.tab;
   if (t === 'profil'){
-    body.innerHTML = rankHead(PROF.kills) + statGrid(PROF) + `<p class="anote">${PROF.draws ? `Remízy: ${PROF.draws}. ` : ''}${PROF.quits ? `Nedohrané bitvy: ${PROF.quits}. ` : ''}${esc(socStatusNote())}</p>`;
+    body.innerHTML = rankHead(PROF.kills) + statGrid(PROF) + `<p class="anote">⭐ ${CAREER.pts} bodů. Za body odemykáš v dílně nové podvozky, trupy a zbraně.</p>` + `<p class="anote">${PROF.draws ? `Remízy: ${PROF.draws}. ` : ''}${PROF.quits ? `Nedohrané bitvy: ${PROF.quits}. ` : ''}${esc(socStatusNote())}</p>`;
   } else if (t === 'tanks') acctTanks();
   else if (t === 'friends') acctFriends();
   else acctPosts();
@@ -471,7 +472,7 @@ $('#acctBtn').addEventListener('click', acctOpen);
 $('#acctClose').addEventListener('click', () => { $('#acctMenu').classList.add('hidden'); socRevoke(); $('#acctBody').querySelectorAll('video').forEach(v => v.pause()); });
 $('#acctName').addEventListener('input', e => { MP.name = e.target.value.slice(0, 16); store.set('tankodilna.mpname', MP.name); if ($('#mpName')) $('#mpName').value = MP.name; acctBtnLabel(); socPush(); if (typeof mpPresence === 'function') mpPresence(); });
 socInit();
-acctBtnLabel();
+
 
 /* ---- chat ---- */
 function mpChatLine(name, text, team){
