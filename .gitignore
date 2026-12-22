@@ -1,0 +1,3 @@
+tasks/
+.playwright-mcp/
+node_modules/
