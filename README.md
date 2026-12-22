@@ -8,7 +8,7 @@ Hra v prohlížeči: postav si vlastní vozidlo a jdi s ním do boje, sám proti
 
 ## Hra s přáteli
 
-Jeden hráč založí hru (👥 Hra s přáteli) a pošle ostatním odkaz, QR kód nebo pětimístný kód. Funguje na stejné wifi i na dálku. Prohlížeče se spojují přímo (WebRTC); veřejný server PeerJS slouží jen k navázání spojení, případně jako záložní přenos. Ke spojení je potřeba internet, i na stejné wifi. Některé firemní a mobilní sítě přímé spojení blokují.
+Jeden hráč založí hru (👥 Hra s přáteli) a pošle ostatním odkaz, QR kód nebo pětimístný kód. Funguje na stejné wifi i na dálku. Prohlížeče se spojují přímo (WebRTC); veřejný server PeerJS slouží jen k navázání spojení. Ke spojení je potřeba internet, i na stejné wifi. Některé firemní a mobilní sítě přímé spojení blokují a hra zatím nemá záložní přenosový server (TURN), v takové síti se hráči nespojí.
 
 ## Offline
 
