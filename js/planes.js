@@ -53,7 +53,6 @@ for (const k in BOMB_LOADS){ const b = BOMB_LOADS[k]; b.kg = b.n ? b.n*BOMB_TYPE
 // letecké zbraně a bomby jsou v GUNS, aby fungovaly střely, zásahy i synchronizace
 for (const k in PLANE_GUNS){ GUNS[k] = Object.assign({key:k}, PLANE_GUNS[k]); const g = GUNS[k]; g.barrels = [...Array(g.nb)].map((_, i) => [(i - (g.nb-1)/2)*0.3, 0]); }
 for (const k in BOMB_TYPES){ GUNS[k] = Object.assign({key:k, bomb:true, he:true, planeOnly:true, v:0, reload:0.35, mass:0, barrels:[[0,0]]}, BOMB_TYPES[k]); }
-function isPlane(d){ return !!(d && d.kind === 'plane'); }
 function defaultPlane(){
   return {kind:'plane', name:'Moje letadlo', frame:'fighter', wing:'elliptic', engine:'inline', arm:'pc20', bomb:'b50x2', color1:'#5d6442', color2:'#8b8f6a', pattern:'none', roundel:'cz', stickers:[]};
 }

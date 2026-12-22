@@ -543,6 +543,8 @@ function defaultShip(){
     crew:{ridic:[1,0], strelec:[1,1], nabijec:[1,2], velitel:[1,3]},
     color1:'#6b6f72', color2:'#4f5a63', pattern:'none', decalHull:'none', decalTurret:'none', stickers:[]};
 }
+// musí být tady, ne v planes.js: uložený tank se obnovuje dřív, než se načtou letadla
+function isPlane(d){ return !!(d && d.kind === 'plane'); }
 function sanitize(d){
   if (d && typeof d === 'object' && d.kind === 'plane') return sanitizePlane(d);
   const ship = !!(d && (d.kind === 'ship' || (CHASSIS[d.chassis] && CHASSIS[d.chassis].ship)));

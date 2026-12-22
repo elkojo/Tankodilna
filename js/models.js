@@ -4,7 +4,7 @@ const store = {
   get(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
-let design = sanitize(store.get('tankodilna.current', null));
+let design; { const d = store.get('tankodilna.current', null); design = sanitize(isPlane(d) ? null : d); }
 
 /* ================= RENDERER ================= */
 const canvas = $('#c');
