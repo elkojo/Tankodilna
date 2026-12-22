@@ -1,5 +1,6 @@
 // offline verze: nejdřív síť (vždy nejnovější hra), bez internetu uložená kopie
-const CACHE = 'tankodilna-1';
+const VERSION = '54987517cb';   // doplňuje tools/release.py
+const CACHE = 'tankodilna-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest',
   'css/style.css',
   'fonts/barlow-condensed-latin-400-normal.woff2',
@@ -43,13 +44,18 @@ const FILES = ['./', 'manifest.webmanifest',
   'vendor/three.min.js',
   'icons/icon-192.png',
   'icons/icon-512.png'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
+// obchází mezipaměť prohlížeče, jinak by se po aktualizaci míchaly staré a nové soubory
+const fresh = url => fetch(url, {cache:'no-cache'});
+const keyOf = url => { const u = new URL(url, location.href); return u.origin + u.pathname; };   // bez ?v=
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
+  const r = await fresh(f); if (!r.ok) throw new Error(f + ' ' + r.status); await c.put(keyOf(f), r);
+})))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tankodilna-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
-    if (r.status === 200){ const c = r.clone(); e.waitUntil(caches.open(CACHE).then(x => x.put(e.request, c))); }
-    return r;
-  }).catch(async () => (await caches.match(e.request, {ignoreSearch:true})) || (e.request.mode === 'navigate' ? caches.match('./') : Response.error())));
+  e.respondWith(fresh(e.request.url).catch(async () => {
+    const c = await caches.open(CACHE);
+    return (await c.match(keyOf(u.href))) || (e.request.mode === 'navigate' && await c.match(keyOf('./'))) || Response.error();
+  }));
 });

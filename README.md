@@ -32,7 +32,7 @@ python3 -m http.server 8000
 | `js/multiplayer.js` | spojení hráčů, režimy, hlasování |
 | `js/account.js`, `js/input.js`, `js/main.js` | profil, ovládání, hlavní smyčka |
 
-Skripty sdílejí globální rozsah a záleží na jejich pořadí v `index.html`. Při změně síťového protokolu zvyš číslo v `roomId` (`js/multiplayer.js`). Nový soubor přidej i do seznamu v `sw.js`.
+Skripty sdílejí globální rozsah a záleží na jejich pořadí v `index.html`. Při změně síťového protokolu zvyš číslo v `roomId` (`js/multiplayer.js`). Nový soubor přidej i do seznamu v `sw.js`. Před každým zveřejněním spusť `python3 tools/release.py`, označí soubory verzí, aby prohlížeče nemíchaly staré s novými.
 
 ## Použité knihovny
 

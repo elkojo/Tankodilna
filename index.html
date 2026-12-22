@@ -12,7 +12,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=54987517cb">
 <script>
 // když se hra nespustí, ukaž první (skutečnou) chybu a co s ní; další chyby jsou jen její následky
 window.__fail = function(kind, detail){
@@ -30,8 +30,12 @@ window.__fail = function(kind, detail){
     el.innerHTML = '<div style="font-size:30px;margin-bottom:14px">Tankodílna</div><p><b>' + t[0] + '</b></p><ol style="padding-left:22px">' + t[1].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p><button id="failRetry" style="font:inherit;padding:8px 18px;color:#1d211d;background:#e3a83d;border:0;border-radius:4px">Zkusit znovu</button></p><p id="nojsErr" style="color:#ff8a70;font-size:14px"></p>';
     document.getElementById('nojsErr').textContent = 'Chyba: ' + detail;
     document.getElementById('failRetry').onclick = function(){
-      var go = function(){ location.reload(); };
-      if (window.caches) caches.keys().then(function(k){ return Promise.all(k.filter(function(n){ return n.indexOf('tankodilna-') === 0; }).map(function(n){ return caches.delete(n); })); }).then(go, go); else go();
+      // stáhni všechny soubory hry znovu ze serveru, i kolem mezipaměti prohlížeče (uložené tanky zůstanou)
+      this.disabled = true; this.textContent = 'Stahuji…';
+      var urls = [location.pathname].concat([].map.call(document.querySelectorAll('script[src],link[rel=stylesheet]'), function(x){ return x.src || x.href; }));
+      var go = function(){ location.reload(); }; setTimeout(go, 15000);
+      var sw = navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function(r){ return Promise.all(r.map(function(x){ return x.unregister(); })); }) : Promise.resolve();
+      sw.catch(function(){}).then(function(){ return Promise.all(urls.map(function(u){ return fetch(u, {cache:'reload'}).catch(function(){}); })); }).then(go, go);
     };
   };
   if (document.getElementById('nojs')) show(); else document.addEventListener('DOMContentLoaded', show);
@@ -219,23 +223,23 @@ window.addEventListener('error', function(e){
 
 </div>
 
-<script src="vendor/three.min.js"></script>
-<script src="vendor/decal-geometry.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="js/core.js"></script>
-<script src="js/data.js"></script>
-<script src="js/models.js"></script>
-<script src="js/garage.js"></script>
-<script src="js/quality.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/world.js"></script>
-<script src="js/ships.js"></script>
-<script src="js/planes.js"></script>
-<script src="js/battle.js"></script>
-<script src="js/multiplayer.js"></script>
-<script src="js/account.js"></script>
-<script src="js/progress.js"></script>
-<script src="js/input.js"></script>
-<script src="js/main.js"></script>
+<script src="vendor/three.min.js?v=54987517cb"></script>
+<script src="vendor/decal-geometry.js?v=54987517cb"></script>
+<script src="vendor/qrcode.js?v=54987517cb"></script>
+<script src="js/core.js?v=54987517cb"></script>
+<script src="js/data.js?v=54987517cb"></script>
+<script src="js/models.js?v=54987517cb"></script>
+<script src="js/garage.js?v=54987517cb"></script>
+<script src="js/quality.js?v=54987517cb"></script>
+<script src="js/audio.js?v=54987517cb"></script>
+<script src="js/world.js?v=54987517cb"></script>
+<script src="js/ships.js?v=54987517cb"></script>
+<script src="js/planes.js?v=54987517cb"></script>
+<script src="js/battle.js?v=54987517cb"></script>
+<script src="js/multiplayer.js?v=54987517cb"></script>
+<script src="js/account.js?v=54987517cb"></script>
+<script src="js/progress.js?v=54987517cb"></script>
+<script src="js/input.js?v=54987517cb"></script>
+<script src="js/main.js?v=54987517cb"></script>
 </body>
 </html>
