@@ -77,7 +77,7 @@ $('#mpGo').addEventListener('click', async () => {
   MP.rdy = MP.rdy ? 0 : 1; mpPresence(); mpLobbyTick();
 });
 if (isShip(design)) design = sanitize(null);
-setKind(store.get('tankodilna.kind', 'tank') === 'plane' ? 'plane' : 'tank');
+{ const k = store.get('tankodilna.kind', 'tank'); setKind(['plane', 'ship'].includes(k) ? k : 'tank'); }
 $('#kindSw').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b || b.dataset.kind === kind) return; setKind(b.dataset.kind); store.set('tankodilna.kind', kind); curTab = 'chassis'; renderTab(); });
 makeScroll($('#tabBody'), 'y'); makeScroll($('#tabs'), 'x');
 document.querySelectorAll('.overlay .card').forEach(c => makeScroll(c, 'y'));

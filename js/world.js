@@ -131,13 +131,16 @@ const MAPDEFS = {
   vesnice: {name:'Vesnice', desc:'Domy se zahradami, ploty, kadibudky a kostel.', h:hVesnice, road:roadVesnice, forest:forestVesnice},
   bazina:  {name:'Bažina', desc:'Mlžné močály, tůně, rákosí a suché stromy. Jen pro letadla.', h:hBazina, road:() => 1e3, forest:forestBazina, air:true, water:0.4},
   ocean:   {name:'Oceán', desc:'Rozbouřené moře s vlnami a ostrovy s palmami. Jen pro letadla.', h:hOcean, road:() => 1e3, forest:forestOcean, air:true, water:0},
-  hory:    {name:'Velehory', desc:'Zasněžené štíty, hluboká údolí a horské jezero. Jen pro letadla.', h:hHory, road:() => 1e3, forest:forestHory, air:true, water:0}
+  hory:    {name:'Velehory', desc:'Zasněžené štíty, hluboká údolí a horské jezero. Jen pro letadla.', h:hHory, road:() => 1e3, forest:forestHory, air:true, water:0},
+  more:    {name:'Souostroví', desc:'Otevřené moře se třemi hornatými ostrovy uprostřed. Jen pro lodě.', sea:true}
 };
-const mapsFor = air => Object.keys(MAPDEFS).filter(k => !!MAPDEFS[k].air === !!air);
+// mapy a režimy podle druhu vozidla (tank, plane, ship)
+const mapsFor = k => Object.keys(MAPDEFS).filter(m => (MAPDEFS[m].air ? 'plane' : MAPDEFS[m].sea ? 'ship' : 'tank') === k);
+const modesFor = k => k === 'tank' ? ['cap', 'tdm', 'ffa'] : ['tdm', 'ffa'];
 let MAPK = '';
 function roadDist(x, z){ return MAPDEFS[MAPK || 'les'].road(x, z); }
 function setLandMap(key, R){
-  if (!MAPDEFS[key]) key = 'les';
+  if (!MAPDEFS[key] || MAPDEFS[key].sea) key = 'les';
   R = R || 360;
   if (MAPK === key && MAPR === R) return;
   MAPK = key; MAPR = R; ARENA = R; SPAWN_Z = Math.max(125, Math.min(262, R - 40));

@@ -672,7 +672,7 @@ function aiTick(T, dt){
     if (A.navOff){ heading += A.navOff; thr = Math.max(thr, 0.55); }
   }
   if (B.sea){
-    const goal = tgt ? tgt.pos : new V3(A.roamX, 0, T.team === 'blue' ? 180 : -180);
+    const goal = tgt ? tgt.pos : (B.mp && A.wp) || new V3(A.roamX, 0, T.team === 'blue' ? 180 : -180);
     if (seaBlocked(T.pos, goal)){
       if (!A.side) A.side = T.pos.x >= 0 ? 1 : -1;
       const wx = A.side*610, wz = Math.abs(T.pos.x - wx) < 140 ? goal.z : 0;

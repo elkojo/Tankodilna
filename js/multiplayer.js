@@ -308,7 +308,7 @@ async function mpJoin(code){
     await mpGetRoom();
     if (!MP.room){ mpMsg('Nepodařilo se načíst spojení pro hru s přáteli. Zkontroluj internet a zkus to znovu.'); return false; }
   }
-  const name = 'tk-' + (kind === 'ship' ? 'ship-' : '') + code;   // tanky i letadla ve stejné místnosti, aby se kamarádi viděli; hrají pak podle vybraného vozidla
+  const name = 'tk-' + code;   // tanky, letadla i lodě ve stejné místnosti, aby se kamarádi viděli; hrají pak podle vybraného vozidla
   if (MP.gr && MP.gr.name === name) return true;
   if (MP.gr){ MP.unsub.forEach(f => { try{ f(); }catch(e){} }); MP.unsub = []; try{ await MP.gr.leave(); }catch(e){} MP.gr = null; }
   if (MP.room.p2p) mpMsg('Spojuji se s ostatními hráči…', true);
@@ -637,11 +637,22 @@ const spotKey = T => B.ffa ? T : T.team;
 const spottedByMe = T => (B.spot.get(spotKey(B.player)) || NOSET).has(T);
 function sanitizeMatch(m){
   if (!m || typeof m !== 'object') return null;
-  const map = MAPDEFS[m.map] ? m.map : null, mode = ['cap','tdm','ffa'].includes(m.mode) ? m.mode : null, dur = DURS.includes(+m.dur) ? +m.dur : null;
+  const map = mapsFor(kind).includes(m.map) ? m.map : null, mode = modesFor(kind).includes(m.mode) ? m.mode : null, dur = DURS.includes(+m.dur) ? +m.dur : null;
   if (!map || !mode || !dur || typeof m.id !== 'string' || !m.id || m.id.length > 16) return null;
   return {id:m.id.replace(/[^a-z0-9]/gi, ''), map, mode, dur, bots:clamp(m.bots|0, 0, 8)};
 }
+// volné místo na moři: dost hloubky kolem a daleko od ostatních
+function seaSpot(){
+  for (let k=0;k<80;k++){
+    const x = (Math.random()-0.5)*1300, z = (Math.random()-0.5)*1300;
+    if ([[0,0],[70,0],[-70,0],[0,70],[0,-70]].some(o => Hgt(x+o[0], z+o[1]) > -12)) continue;
+    if (k < 60 && B.tanks.some(t => t.alive && Math.hypot(t.pos.x-x, t.pos.z-z) < 260)) continue;
+    return {x, z, yaw:Math.atan2(-x, -z)};
+  }
+  return {x:0, z:-640, yaw:0};
+}
 function ffaSpot(){
+  if (B.sea) return seaSpot();
   for (let k=0;k<50;k++){
     const AR = B.big ? B.arena*0.75 : ARENA - 25, x = (Math.random()-0.5)*2*AR, z = (Math.random()-0.5)*2*AR;
     if (Hgt(x, z) < 0.4 && MAPK === 'dzungle') continue;
@@ -654,6 +665,13 @@ function ffaSpot(){
 }
 function aiGoal(T, A){
   if (!B.mp) return null;
+  if (B.sea){
+    if (!A.wp || Math.hypot(A.wp.x - T.pos.x, A.wp.z - T.pos.z) < 90){
+      const p = seaSpot(), side = T.absTeam === 'b' ? -1 : 1;
+      A.wp = B.ffa ? p : {x:clamp(p.x, -520, 520), z:side*(260 + Math.random()*300)};
+    }
+    return {x:A.wp.x, z:A.wp.z, near:80};
+  }
   if (B.mode === 'cap'){
     if (A.capPick == null || B.time > A.capT){
       A.capT = B.time + 6 + Math.random()*4;
@@ -768,21 +786,21 @@ function voteGroups(sel, counts, solo){
     const n = counts ? (counts[key][v] || 0) : 0;
     return `<button data-g="${key}" data-v="${v}" class="${String(sel[key]) === String(v) ? 'on' : ''}"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}${n ? `<i>${n}</i>` : ''}</button>`;
   }).join('')}</div></div>`;
-  const air = kind === 'plane';
-  const modes = (air ? ['tdm', 'ffa'] : ['cap', 'tdm', 'ffa']).concat(solo ? ['classic'] : []);
-  return g('map', air ? 'Letecká mapa' : 'Mapa', mapsFor(air).map(k => [k, MAPDEFS[k].name, MAPDEFS[k].desc]))
+  const air = kind === 'plane', sea = kind === 'ship';
+  const modes = modesFor(kind).concat(solo ? ['classic'] : []);
+  return g('map', air ? 'Letecká mapa' : 'Mapa', mapsFor(kind).map(k => [k, MAPDEFS[k].name, MAPDEFS[k].desc]))
     + g('mode', 'Herní režim', modes.map(k => [k, MODES[k].name, MODES[k].short]))
-    + g('dur', 'Herní doba (kratší hra = menší bojiště)', DURS.map(d => [d, fmtDur(d), (arenaFor(d)*2) + ' m']));
+    + g('dur', sea ? 'Herní doba' : 'Herní doba (kratší hra = menší bojiště)', DURS.map(d => [d, fmtDur(d), sea ? '' : (arenaFor(d)*2) + ' m']));
 }
 // hra jednoho hráče: výběr bitvy
 let SOLO = Object.assign({}, MATCH_DEF, store.get('tankodilna.solo', {}) || {});
 if (![3,5,7].includes(SOLO.bots)) SOLO.bots = 3;
 // letadla mají své mapy a nehrají o body, tanky zase pozemní mapy
 function fitMatchSel(o){
-  const air = kind === 'plane', ok = mapsFor(air);
-  if (!ok.includes(o.map)) o.map = air ? (o.amap && ok.includes(o.amap) ? o.amap : 'hory') : (o.lmap && ok.includes(o.lmap) ? o.lmap : 'les');
-  if (air) o.amap = o.map; else o.lmap = o.map;
-  if (air && o.mode === 'cap') o.mode = 'tdm';
+  const ok = mapsFor(kind), key = {tank:'lmap', plane:'amap', ship:'smap'}[kind];
+  if (!ok.includes(o.map)) o.map = ok.includes(o[key]) ? o[key] : {tank:'les', plane:'hory', ship:'more'}[kind];
+  o[key] = o.map;
+  if (o.mode === 'cap' && kind !== 'tank') o.mode = 'tdm';
 }
 function matchOpen(){
   if (!MAPDEFS[SOLO.map]) SOLO.map = 'les'; if (!MODES[SOLO.mode]) SOLO.mode = 'cap'; if (!DURS.includes(+SOLO.dur)) SOLO.dur = 300;
@@ -827,7 +845,7 @@ function mpOtherKind(){
 const KIND_NAME = {tank:'tank', plane:'letadlo', ship:'loď'};
 function mpTally(lobby){
   const cnt = {map:{}, mode:{}, dur:{}};
-  for (const p of lobby){ const v = p.presence.vt; if (!Array.isArray(v)) continue; if (mapsFor(kind === 'plane').includes(v[0])) cnt.map[v[0]] = (cnt.map[v[0]] || 0) + 1; if ((kind === 'plane' ? ['tdm','ffa'] : ['cap','tdm','ffa']).includes(v[1])) cnt.mode[v[1]] = (cnt.mode[v[1]] || 0) + 1; if (DURS.includes(+v[2])) cnt.dur[+v[2]] = (cnt.dur[+v[2]] || 0) + 1; }
+  for (const p of lobby){ const v = p.presence.vt; if (!Array.isArray(v)) continue; if (mapsFor(kind).includes(v[0])) cnt.map[v[0]] = (cnt.map[v[0]] || 0) + 1; if (modesFor(kind).includes(v[1])) cnt.mode[v[1]] = (cnt.mode[v[1]] || 0) + 1; if (DURS.includes(+v[2])) cnt.dur[+v[2]] = (cnt.dur[+v[2]] || 0) + 1; }
   return cnt;
 }
 function mpPick(c, def){ const ks = Object.keys(c); if (!ks.length) return def; const mx = Math.max(...ks.map(k => c[k])); const top = ks.filter(k => c[k] === mx); return top[Math.floor(Math.random()*top.length)]; }
@@ -881,7 +899,7 @@ function mpLobbyTick(){
 setInterval(mpLobbyTick, 300);
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#mpKindFix'); if (!b) return;
-  const k = b.dataset.k; if (!['tank','plane'].includes(k)) return;
+  const k = b.dataset.k; if (!['tank','plane','ship'].includes(k)) return;
   setKind(k); MP.rdy = 0; try{ mpPresence(); }catch(_){}
 });
 function mpRenderVote(run, lobby, leader, other = []){
@@ -896,7 +914,7 @@ function mpRenderVote(run, lobby, leader, other = []){
   if (st.dataset.err === '1'){ go.textContent = MP.rdy ? 'Zrušit připravenost' : 'Jsem připraven'; return; }
   if (!run && other.length){
     const ok = other[0].presence.k, names = other.map(p => mpEsc(String(p.presence.n || p.presence.ln || 'Hráč').slice(0, 16))).join(', ');
-    const h = `<b>${names}</b> ${other.length > 1 ? 'mají' : 'má'} vybrané <b>${KIND_NAME[ok] || ok}</b>, ty máš <b>${KIND_NAME[mpK()] || mpK()}</b>. Tanky a letadla hrají zvlášť, vyberte si všichni stejné. <button class="mbtn" id="mpKindFix" data-k="${mpEsc(ok)}">Přepnout na ${KIND_NAME[ok] || ok}</button>`;
+    const h = `<b>${names}</b> ${other.length > 1 ? 'mají' : 'má'} vybrané <b>${KIND_NAME[ok] || ok}</b>, ty máš <b>${KIND_NAME[mpK()] || mpK()}</b>. Tanky, letadla a lodě hrají zvlášť, vyberte si všichni stejné. <button class="mbtn" id="mpKindFix" data-k="${mpEsc(ok)}">Přepnout na ${KIND_NAME[ok] || ok}</button>`;
     if (st.dataset.kh !== h){ st.dataset.kh = h; st.innerHTML = h; }
     go.textContent = MP.rdy ? 'Zrušit připravenost' : 'Jsem připraven';
     return;
